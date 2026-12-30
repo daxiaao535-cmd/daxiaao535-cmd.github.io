@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>一划收干净</title>
+<meta name="theme-color" content="#FFF4E6">
+<meta name="format-detection" content="telephone=no">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#FFF4E6; --panel:#FFFDF9; --ink:#4A3B33; --muted:#9C887A; --line:#F0E2D2;
+  --accent:#FF7A6B; --accent-dark:#D9564A; --warn:#E5484D; --gold:#F2A93B;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+  color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus{outline:3px solid #8EC5FF;outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
+#app{
+  position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;
+  padding:8px 10px;
+  padding:max(8px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) max(10px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) max(8px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(10px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));
+}
+#hud{width:100%;max-width:460px;flex:none;display:flex;flex-direction:column}
+#hud > * + *{margin-top:6px}
+.hud-row{display:flex;align-items:stretch;height:54px}
+.hud-row > * + *{margin-left:8px}
+.icon-btn{width:48px;flex:none;border-radius:16px;background:var(--panel);box-shadow:0 2px 0 rgba(150,100,60,.14);display:grid;place-items:center}
+.icon-btn:active{transform:translateY(1px)}
+.icon-btn svg{width:22px;height:22px;display:block}
+.icon-btn[disabled]{opacity:.4}
+.stat{flex:1;min-width:0;background:var(--panel);border-radius:16px;box-shadow:0 2px 0 rgba(150,100,60,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.stat .label{font-size:11px;color:var(--muted);letter-spacing:.08em}
+.stat .value{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
+.timer.waiting .value{color:var(--muted)}
+.timer.warn .value{color:var(--warn);animation:beat 1s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}}
+#preview{height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px;transition:background .12s}
+#preview.idle{font-weight:500;color:var(--muted);font-size:13px}
+#preview.short{color:var(--muted)}
+#preview.valid{background:#fff}
+#preview.big{background:linear-gradient(90deg,#FFE9A8,#FFD3C8)}
+#preview b{color:var(--accent-dark);font-size:17px;margin-left:4px}
+#stage{flex:1;min-height:0;min-width:0;width:100%;position:relative;display:flex;align-items:center;justify-content:center}
+#board{display:block;touch-action:none}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;background:rgba(74,59,51,.9);color:#fff;padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;transition:opacity .16s,transform .16s;max-width:88%;text-align:center;line-height:1.4;z-index:3}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#foot{flex:none;min-height:34px;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);text-align:center;line-height:1.35;padding-top:4px}
+#foot > * + *{margin-left:10px}
+#foot.coach{color:var(--ink);font-size:14px;font-weight:600}
+#foot.goal{color:var(--ink);font-weight:700}
+.linkbtn{color:var(--muted);text-decoration:underline;font-size:13px;padding:6px 4px;flex:none}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:none;align-items:center;justify-content:center;background:var(--bg);overflow-y:auto;
+  padding:16px;
+  padding:max(16px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) max(16px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+.overlay.show{display:flex}
+.overlay.dim{background:rgba(255,244,230,.97)}
+.card{width:100%;max-width:380px;background:var(--panel);border-radius:26px;padding:22px 20px 18px;box-shadow:0 10px 30px rgba(150,100,60,.14);text-align:center;margin:auto}
+h1{font-size:34px;margin:6px 0 4px;letter-spacing:.06em}
+h2{font-size:22px;margin:2px 0 8px}
+.tag{font-size:16px;font-weight:700;color:var(--accent-dark);margin:0 0 12px}
+.rules{text-align:left;font-size:14px;line-height:1.55;margin:0 0 6px;padding:10px 12px;background:#FFF8EF;border-radius:16px;list-style:none}
+.rules li{padding-left:18px;position:relative}
+.rules li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.btn{display:block;width:100%;min-height:52px;border-radius:26px;font-size:18px;font-weight:800;background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-dark);margin-top:12px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark)}
+.btn.secondary{background:#fff;color:var(--ink);box-shadow:0 3px 0 #E8D8C6;border:2px solid var(--line)}
+.btn.secondary:active{box-shadow:0 1px 0 #E8D8C6}
+.btn .sub{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:-2px}
+.btn.tertiary{min-height:40px;font-size:15px;font-weight:700;background:transparent;color:var(--muted);box-shadow:none;border:2px dashed var(--line);margin-top:8px}
+.btn.tertiary:active{transform:none;box-shadow:none}
+.supports-flex-gap #hud{row-gap:6px} .supports-flex-gap .hud-row{column-gap:8px} .supports-flex-gap #foot{column-gap:10px} .supports-flex-gap .row3{column-gap:8px}
+.supports-flex-gap #hud > * + *, .supports-flex-gap .hud-row > * + *, .supports-flex-gap #foot > * + *, .supports-flex-gap .row3 > * + *{margin:0}
+@media (max-height:700px){ .rules{font-size:13px;line-height:1.45} .card{padding-top:16px} h1{margin-top:0} }
+@media (max-height:600px){ .rules{padding:7px 10px;margin-bottom:2px} .tag{margin-bottom:8px} .row3{margin-top:8px} .bests{margin-top:8px} .card{padding-bottom:12px} .rules li.score-rule{display:none} }
+.row3{display:flex;margin-top:12px}
+.row3 > * + *{margin-left:8px}
+.row3 .chip{flex:1;min-height:44px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:14px;font-weight:700}
+.bests{margin-top:12px;font-size:13px;color:var(--muted)}
+.bigscore{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05;margin:4px 0}
+.badge{display:inline-block;background:var(--gold);color:#fff;font-weight:800;font-size:13px;border-radius:10px;padding:3px 10px;margin-bottom:6px}
+.kv{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px dashed var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv span:last-child{font-weight:800;font-variant-numeric:tabular-nums}
+.seed{font-size:11px;color:var(--muted);margin-top:10px;word-break:break-all}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0;text-align:left}
+.warnnote{color:#B5432F;background:#FFF0EA;border-radius:10px;padding:8px 10px}
+#logText{width:100%;height:120px;font-size:11px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;margin-top:8px;display:none;user-select:text;-webkit-user-select:text}
+#logo{display:block;margin:4px auto 0}
+@media (max-height:600px){ .hud-row{height:46px} .stat .value{font-size:21px} #preview{height:28px;font-size:13px} h1{font-size:28px} .bigscore{font-size:44px} .btn{min-height:46px;font-size:16px;margin-top:9px} .rules{font-size:13px} }
+/* 横屏手机：分数与计时放到左侧，棋盘用满高度 */
+@media (orientation:landscape) and (max-height:540px){
+  #app{display:grid;grid-template-columns:minmax(190px,240px) 1fr;grid-template-rows:1fr auto;grid-column-gap:14px;column-gap:14px;align-items:center}
+  #hud{grid-column:1;grid-row:1;align-self:center}
+  #foot{grid-column:1;grid-row:2;align-self:end}
+  #stage{grid-column:2;grid-row:1/3;height:100%}
+  .hud-row{display:grid;grid-template-columns:48px 1fr;grid-template-rows:52px 52px;height:auto;grid-gap:8px;gap:8px}
+  .hud-row > * + *, .supports-flex-gap .hud-row > * + *{margin:0}
+  #btnPause{grid-area:1/1}
+  .hud-row .stat:nth-of-type(1){grid-area:1/2}
+  #timerBox{grid-area:2/2}
+  #btnSoundHud{grid-area:2/1}
+  #preview{height:auto;min-height:34px;white-space:normal;padding:6px 10px;line-height:1.3}
+}
+@media (prefers-reduced-motion:reduce){ .timer.warn .value{animation:none} }
+</style>
+  <link rel="icon" href="../../assets/favicon.png" type="image/png" />
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="hud-row">
+      <button id="btnPause" class="icon-btn" aria-label="暂停">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.6" fill="#4A3B33"/><rect x="14" y="5" width="4" height="14" rx="1.6" fill="#4A3B33"/></svg>
+      </button>
+      <div class="stat"><div class="label" id="scoreLabel">得分</div><div class="value" id="score">0</div></div>
+      <div class="stat timer waiting" id="timerBox"><div class="label" id="timerLabel">待开始</div><div class="value" id="timer">90</div></div>
+      <button id="btnSoundHud" class="icon-btn sound-btn" aria-label="声音"></button>
+    </div>
+    <div id="preview" class="idle">连到 6 个起：路径旁边同色一起收</div>
+  </header>
+  <main id="stage">
+    <canvas id="board" aria-label="棋盘：按住物件横竖滑动连接同类"></canvas>
+    <div id="toast" role="status"></div>
+  </main>
+  <footer id="foot"><span id="footText"></span><button id="btnSkip" class="linkbtn" hidden>跳过教学</button></footer>
+</div>
+
+<!-- 首页 -->
+<div class="overlay show" id="ovHome">
+  <div class="card">
+    <canvas id="logo" width="240" height="56"></canvas>
+    <h1>一划收干净</h1>
+    <p class="tag">连得长，旁边同色一起收。</p>
+    <ul class="rules">
+      <li>按住一个物件，<b>横着或竖着</b>滑过相同物件，连满 3 个松手收走</li>
+      <li>连到 <b>6 个以上</b>，路径上下左右紧挨着的同类也一起收</li>
+      <li class="score-rule">每个 10 分；6 连再 +30，9 连再 +90</li>
+      <li>每局 <b>25 步</b>，每成功连一次用掉 1 步，不限时，慢慢想</li>
+    </ul>
+    <button class="btn" id="btnPlay">开始一局<span class="sub">25 步 · 不限时</span></button>
+    <button class="btn secondary" id="btnDaily">每日挑战<span class="sub" id="dailySub"></span></button>
+    <button class="btn tertiary" id="btnTimed">限时 90 秒（原玩法）</button>
+    <div class="row3">
+      <button class="chip" id="btnTutorial">玩法教学</button>
+      <button class="chip sound-chip" id="btnSoundHome">声音：开</button>
+      <button class="chip" id="btnLog">本机记录</button>
+    </div>
+    <div class="bests" id="homeBests"></div>
+    <p class="note warnnote" id="homeStore" hidden></p>
+  </div>
+</div>
+
+<!-- 暂停 -->
+<div class="overlay" id="ovPause">
+  <div class="card">
+    <h2>已暂停</h2>
+    <div class="kv"><span>当前得分</span><span id="pScore">0</span></div>
+    <div class="kv"><span id="pTimeLabel">剩余时间</span><span id="pTime">90 秒</span></div>
+    <button class="btn" id="btnResume">继续</button>
+    <button class="btn secondary" id="btnRestartP">重新开始</button>
+    <div class="row3">
+      <button class="chip sound-chip" id="btnSoundPause">声音：开</button>
+      <button class="chip" id="btnHomeP">回到首页</button>
+    </div>
+    <p class="note" id="pNote">暂停时棋盘被遮住，计时停止。</p>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div class="overlay" id="ovResult">
+  <div class="card">
+    <div id="rKicker" style="color:var(--muted);font-size:14px">本局结束</div>
+    <div class="bigscore" id="rScore">0</div>
+    <div id="rNew" class="badge" hidden>新的本机纪录</div>
+    <div class="kv"><span id="rBestLabel">本机最佳</span><span id="rBest">0</span></div>
+    <div class="kv" id="rDailyRow" hidden><span>今日挑战最佳</span><span id="rDaily">0</span></div>
+    <div class="kv" id="rPerMoveRow" hidden><span>平均每步得分</span><span id="rPerMove">0</span></div>
+    <div class="kv"><span>最长手动路径</span><span id="rLongest">0 个</span></div>
+    <div class="kv"><span>收走物件</span><span id="rCollected">0 个</span></div>
+    <div class="kv"><span>“顺带收走”触发</span><span id="rSweeps">0 次</span></div>
+    <button class="btn" id="btnAgain">再来一局</button>
+    <button class="btn secondary" id="btnHomeR">回到首页</button>
+    <div class="seed" id="rSeed"></div>
+    <p class="note warnnote" id="rStore" hidden></p>
+  </div>
+</div>
+
+<!-- 教学完成 -->
+<div class="overlay dim" id="ovTutorialDone">
+  <div class="card">
+    <h2>学会了！</h2>
+    <p style="font-size:15px;line-height:1.6;margin:4px 0 8px" id="tutDoneText">连得长，旁边同色一起收。<br>正式一局 25 步，每成功连一次用掉 1 步，不限时。</p>
+    <button class="btn" id="btnTutorialGo">开始正式一局</button>
+  </div>
+</div>
+
+<!-- 本机记录 -->
+<div class="overlay" id="ovLog">
+  <div class="card">
+    <h2>本机记录</h2>
+    <div id="logSummary"></div>
+    <p class="note">这里只有这台设备上的原始操作记录（开始、首次连接、路径长度、顺带收走、暂停、重开、结束和成绩），用于之后观察理解难度和重复游玩情况。它不是用户留存数据，也不会自动上传。需要带走时，点下方按钮显示文本，在文本框里选中后手动复制。</p>
+    <textarea id="logText" readonly></textarea>
+    <button class="btn" id="btnExport">显示完整 JSON</button>
+    <div class="row3">
+      <button class="chip" id="btnCopyLog">精简文本</button>
+      <button class="chip" id="btnClearLog">清空记录</button>
+      <button class="chip" id="btnCloseLog">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script defer src="./app.js"></script>
+</body>
+</html>

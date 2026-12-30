@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lunar Trunk: Cozy Packing</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #3E1A11 0%, #240D08 100%);
+      color: #3A241B;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased; user-select: none; touch-action: manipulation;
+    }
+    .viewport-outer {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .app-shell {
+      position: relative; width: 100%; max-width: 460px; height: 100%; max-height: 920px;
+      display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% 18%, #FFFDF8 0%, #FAF0DD 58%, #F2E1C4 100%);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    @media (min-width: 520px) and (min-height: 700px) {
+      .app-shell { border-radius: 24px; height: 96vh; border: 3px solid #E5BC6C; }
+    }
+    .top-bar { flex-shrink: 0; padding: 10px 14px 4px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .stage-wrap { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .is-hidden { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="viewport-outer">
+    <div id="app" class="app-shell">
+      <header class="top-bar" id="topBar">
+        <div class="top-left">
+          <button id="btnLevels" class="pill-btn pill-level touchable" type="button" aria-label="Select Level">
+            <span class="badge-dot">27</span>
+            <span id="levelLabel" class="level-text">Lv.1 · Cozy Sedan</span>
+            <span class="caret">▾</span>
+          </button>
+        </div>
+        <div class="top-right">
+          <button id="btnCoins" class="pill-btn pill-coin touchable" type="button" aria-label="Trunk Themes">
+            <span class="coin-icon">★</span>
+            <span id="coinCount">0</span>
+          </button>
+          <button id="btnSound" class="icon-btn touchable" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+            <span id="soundGlyph">♪</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="sub-strip" id="subStrip">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="trunkQuote" class="trunk-quote">Pack every Lunar New Year treat with zero gaps!</span>
+            <span id="fillPercent" class="fill-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <button id="btnDailyQuick" class="mini-tag touchable" type="button">Daily</button>
+      </div>
+
+      <main class="stage-wrap" id="stageWrap" aria-busy="true">
+        <canvas id="gameCanvas" aria-label="Lunar Trunk Packing Board"></canvas>
+        <div id="startupFallback" class="startup-fallback is-hidden" role="status">
+          <h2>Lunar Trunk: Cozy Packing</h2>
+          <p id="startupStatus">Opening your 2027 Year of the Sheep trunk…</p>
+        </div>
+      </main>
+
+      <footer class="bottom-bar" id="bottomBar">
+        <button id="btnRotate" class="tool-btn tool-rotate touchable" type="button">
+          <span class="tool-ico">↻</span><span class="tool-txt">Rotate</span>
+        </button>
+        <button id="btnUndo" class="tool-btn touchable" type="button">
+          <span class="tool-ico">↶</span><span class="tool-txt">Undo</span>
+        </button>
+        <button id="btnHint" class="tool-btn tool-accent touchable" type="button">
+          <span class="tool-ico">✦</span><span class="tool-txt" id="hintBtnText">Hint</span>
+        </button>
+        <button id="btnReset" class="tool-btn touchable" type="button">
+          <span class="tool-ico">↺</span><span class="tool-txt">Reset</span>
+        </button>
+        <button id="btnSkins" class="tool-btn touchable" type="button">
+          <span class="tool-ico">🎨</span><span class="tool-txt">Skins</span>
+        </button>
+      </footer>
+
+      <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+      <div id="modalWin" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="Trunk Packed!">
+        <div class="modal-card win-card">
+          <div class="win-ribbon">2027 YEAR OF THE SHEEP · 100% PACKED</div>
+          <h2 id="winTitle" class="win-title">Master Trunk Packer</h2>
+          <p id="winSubtitle" class="win-subtitle">Zero wasted space — Mom is proud!</p>
+          <div class="poster-stage"><img id="posterImg" class="poster-preview" alt="2027 Packed Trunk Card" /></div>
+          <div class="win-stats" id="winStats">
+            <div class="stat-box"><span class="stat-val" id="statTime">00:18</span><span class="stat-lbl">Time</span></div>
+            <div class="stat-box"><span class="stat-val" id="statMoves">6</span><span class="stat-lbl">Moves</span></div>
+            <div class="stat-box"><span class="stat-val stat-gold" id="statReward">+60</span><span class="stat-lbl">Coins</span></div>
+          </div>
+          <div class="win-actions-row">
+            <button id="btnSavePoster" class="action-btn btn-secondary touchable" type="button">Save 3:4 Card</button>
+            <button id="btnSharePoster" class="action-btn btn-gold touchable" type="button">Preview Card</button>
+          </div>
+          <div class="win-actions-col">
+            <button id="btnTripleCoins" class="action-btn btn-ad is-hidden touchable" type="button">Watch Ad for 3x Coins</button>
+            <button id="btnNextLevel" class="action-btn btn-primary touchable" type="button">Next Trunk</button>
+            <button id="btnRewardAuthor" class="text-link-btn is-hidden touchable" type="button"></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="modalLevels" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="Select Level">
+        <div class="modal-card sheet-card">
+          <div class="sheet-head"><h3>Homecoming Trunks</h3><button id="btnCloseLevels" class="close-btn touchable" type="button">✕</button></div>
+          <div id="dailyBanner" class="daily-banner touchable" role="button" tabindex="0">
+            <div class="daily-left">
+              <span class="daily-tag">DAILY PUZZLE</span>
+              <strong id="dailyBannerTitle">Daily Spring Rush Trunk</strong>
+              <span id="dailyBannerSub" class="daily-sub">Fresh daily layout, 100% exact-fit solvable</span>
+            </div>
+            <span id="dailyBannerStatus" class="daily-go">Play ›</span>
+          </div>
+          <div id="levelList" class="level-list"></div>
+        </div>
+      </div>
+
+      <div id="modalSkins" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="Trunk Skins">
+        <div class="modal-card sheet-card">
+          <div class="sheet-head"><h3>Car Trunk Themes</h3><button id="btnCloseSkins" class="close-btn touchable" type="button">✕</button></div>
+          <p class="sheet-tip">Earn coins by clearing trunks to unlock cozy interior styles.</p>
+          <div id="skinList" class="skin-list"></div>
+        </div>
+      </div>
+
+      <div id="modalPosterFallback" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="Packed Trunk Card">
+        <div class="modal-card sheet-card poster-modal">
+          <div class="sheet-head"><h3>Your 3:4 Souvenir Card</h3><button id="btnClosePosterFallback" class="close-btn touchable" type="button">✕</button></div>
+          <img id="posterFallbackImg" class="poster-full-img" alt="2027 Packed Trunk Souvenir Card" />
+          <p class="sheet-tip center-tip">Right-click or long-press the card above to save and share!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./js/platform.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/levels.js"></script>
+  <script defer src="./js/art.js"></script>
+  <script defer src="./js/poster.js"></script>
+  <script defer src="./js/game.js"></script>
+</body>
+</html>

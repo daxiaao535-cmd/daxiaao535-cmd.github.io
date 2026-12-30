@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>除夕后备箱塞满年货</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #FCF6EA;
+      color: #3A241B;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: var(--app-height, 100%);
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 18%, #FFFDF8 0%, #FAF0DD 58%, #F2E1C4 100%);
+      padding-top: 0;
+      padding-top: var(--content-top, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+      padding-bottom: 0;
+      padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    }
+    .top-bar {
+      flex-shrink: 0;
+      padding: 8px 14px 4px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #9F2618;
+      letter-spacing: 0.5px;
+    }
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .startup-fallback {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      width: 82%;
+      max-width: 300px;
+      background: #FFFBF2;
+      border: 2px solid #E5C896;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(132, 62, 28, 0.12);
+    }
+    .startup-fallback h2 {
+      font-size: 17px;
+      color: #A42719;
+      margin-bottom: 6px;
+    }
+    .startup-fallback p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #7A543E;
+    }
+    .is-hidden { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部状态与轻量化导航 -->
+    <header class="top-bar" id="topBar">
+      <div class="top-left">
+        <button id="btnLevels" class="pill-btn pill-level touchable" type="button" aria-label="选择关卡">
+          <span class="badge-dot">羊</span>
+          <span id="levelLabel" class="level-text">第1关 · 小轿车初装</span>
+          <span class="caret">▾</span>
+        </button>
+      </div>
+      <div class="top-right">
+        <button id="btnCoins" class="pill-btn pill-coin touchable" type="button" aria-label="后备箱装扮">
+          <span class="coin-icon">宝</span>
+          <span id="coinCount">0</span>
+        </button>
+        <button id="btnSound" class="icon-btn touchable" type="button" aria-label="音效开关" title="音效开关">
+          <span id="soundGlyph">声</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 进度与满载提示条 -->
+    <div class="sub-strip" id="subStrip">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="trunkQuote" class="trunk-quote">把年货严丝合缝塞进后备箱</span>
+          <span id="fillPercent" class="fill-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <button id="btnDailyQuick" class="mini-tag touchable" type="button">每日春运</button>
+    </div>
+
+    <!-- 游戏主画布区域（直接进入第一关，零弹窗开玩） -->
+    <main class="stage-wrap" id="stageWrap" aria-busy="true">
+      <canvas id="gameCanvas" aria-label="除夕后备箱年货装箱画布"></canvas>
+      <div id="startupFallback" class="startup-fallback" role="status">
+        <h2>除夕后备箱塞满年货</h2>
+        <p id="startupStatus">正在打开2027羊年后备箱… 若长时间未就绪，请退出后重新打开。</p>
+      </div>
+    </main>
+
+    <!-- 底部极简工具条 -->
+    <footer class="bottom-bar" id="bottomBar">
+      <button id="btnRotate" class="tool-btn tool-rotate touchable" type="button">
+        <span class="tool-ico">↻</span>
+        <span class="tool-txt">旋转</span>
+      </button>
+      <button id="btnUndo" class="tool-btn touchable" type="button">
+        <span class="tool-ico">↶</span>
+        <span class="tool-txt">撤销</span>
+      </button>
+      <button id="btnHint" class="tool-btn tool-accent touchable" type="button">
+        <span class="tool-ico">灯</span>
+        <span class="tool-txt" id="hintBtnText">提示</span>
+      </button>
+      <button id="btnReset" class="tool-btn touchable" type="button">
+        <span class="tool-ico">重</span>
+        <span class="tool-txt">重摆</span>
+      </button>
+      <button id="btnSkins" class="tool-btn touchable" type="button">
+        <span class="tool-ico">饰</span>
+        <span class="tool-txt">车饰</span>
+      </button>
+    </footer>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+    <!-- 通关与 3:4 战绩晒图弹层 -->
+    <div id="modalWin" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="满载通关">
+      <div class="modal-card win-card">
+        <div class="win-ribbon">2027 丁未羊年 · 满载出发</div>
+        <h2 id="winTitle" class="win-title">后备箱空间管理大师</h2>
+        <p id="winSubtitle" class="win-subtitle">严丝合缝塞满 100%，一格都没浪费！</p>
+
+        <div class="poster-stage">
+          <img id="posterImg" class="poster-preview" alt="2027羊年装箱战绩图" />
+        </div>
+
+        <div class="win-stats" id="winStats">
+          <div class="stat-box">
+            <span class="stat-val" id="statTime">00:18</span>
+            <span class="stat-lbl">装车耗时</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="statMoves">6步</span>
+            <span class="stat-lbl">摆放次数</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val stat-gold" id="statReward">+60</span>
+            <span class="stat-lbl">获得元宝</span>
+          </div>
+        </div>
+
+        <div class="win-actions-row">
+          <button id="btnSavePoster" class="action-btn btn-secondary touchable" type="button">存3:4战绩图</button>
+          <button id="btnSharePoster" class="action-btn btn-gold touchable" type="button">晒满载图</button>
+        </div>
+
+        <div class="win-actions-col">
+          <button id="btnTripleCoins" class="action-btn btn-ad is-hidden touchable" type="button">看视频领 3 倍元宝</button>
+          <button id="btnNextLevel" class="action-btn btn-primary touchable" type="button">挑战下一关</button>
+          <button id="btnRewardAuthor" class="text-link-btn is-hidden touchable" type="button">喜欢这辆年货车？赞赏支持作者</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 选关 & 每日春运弹层 -->
+    <div id="modalLevels" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="选择关卡">
+      <div class="modal-card sheet-card">
+        <div class="sheet-head">
+          <h3>返乡装箱路线</h3>
+          <button id="btnCloseLevels" class="close-btn touchable" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div id="dailyBanner" class="daily-banner touchable" role="button" tabindex="0">
+          <div class="daily-left">
+            <span class="daily-tag">今日限定</span>
+            <strong id="dailyBannerTitle">每日春运装车挑战</strong>
+            <span id="dailyBannerSub" class="daily-sub">每天一车随机年货，100%可严丝合缝塞满</span>
+          </div>
+          <span id="dailyBannerStatus" class="daily-go">去装车 ›</span>
+        </div>
+        <div id="levelList" class="level-list"></div>
+      </div>
+    </div>
+
+    <!-- 车饰主题弹层 -->
+    <div id="modalSkins" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="后备箱装扮">
+      <div class="modal-card sheet-card">
+        <div class="sheet-head">
+          <h3>后备箱车饰装扮</h3>
+          <button id="btnCloseSkins" class="close-btn touchable" type="button" aria-label="关闭">✕</button>
+        </div>
+        <p class="sheet-tip">通关即可免费赚取年货元宝，解锁不同质感的返乡座驾。</p>
+        <div id="skinList" class="skin-list"></div>
+      </div>
+    </div>
+
+    <!-- 战绩图长按保存降级弹层（非容器或低版本降级用） -->
+    <div id="modalPosterFallback" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="保存战绩图">
+      <div class="modal-card sheet-card poster-modal">
+        <div class="sheet-head">
+          <h3>长按图片保存战绩卡</h3>
+          <button id="btnClosePosterFallback" class="close-btn touchable" type="button" aria-label="关闭">✕</button>
+        </div>
+        <img id="posterFallbackImg" class="poster-full-img" alt="长按保存3:4战绩海报" />
+        <p class="sheet-tip center-tip">可截图或长按上方 3:4 海报保存，发给家人朋友比比谁更会装年货！</p>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./js/platform.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/levels.js"></script>
+  <script defer src="./js/art.js"></script>
+  <script defer src="./js/poster.js"></script>
+  <script defer src="./js/game.js"></script>
+</body>
+</html>

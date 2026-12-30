@@ -1,0 +1,88 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #F6F1E7;
+  color: #32241C;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body.is-popup { width: 760px; height: 590px; overflow: hidden; }
+.shell {
+  min-height: 100vh; display: flex; flex-direction: column;
+  max-width: 1120px; margin: 0 auto; padding: 14px 16px;
+}
+body.is-popup .shell { min-height: 590px; height: 590px; padding: 10px 12px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 12px; border-bottom: 1.5px solid #E6D8C2; margin-bottom: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, #D94630, #A82315);
+  color: #FFF8E6; font-weight: 900; font-size: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.brand h1 { font-size: 16px; font-weight: 900; color: #7C2115; }
+.brand p { font-size: 11px; color: #82624D; margin-top: 1px; }
+.top-actions { display: flex; gap: 8px; }
+button {
+  cursor: pointer; border: none; font-family: inherit; font-weight: 800;
+  border-radius: 11px; transition: transform 0.12s ease, opacity 0.12s ease;
+}
+button:active { transform: scale(0.97); opacity: 0.88; }
+.btn-ghost {
+  height: 36px; padding: 0 12px; background: #FFFBF2; border: 1.5px solid #DFC49B;
+  color: #6E3E26; font-size: 12px;
+}
+.btn-primary {
+  height: 36px; padding: 0 16px; background: linear-gradient(180deg, #D9442E, #B42516);
+  color: #FFF9EB; font-size: 13px; box-shadow: 0 3px 0 #82180C;
+}
+.workspace {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px;
+}
+.panel-controls {
+  background: #FFFDF8; border: 1.5px solid #E7D6BC; border-radius: 16px;
+  padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+}
+.field label { display: block; font-size: 12px; font-weight: 800; color: #764A32; margin-bottom: 5px; }
+.field input, .field textarea {
+  width: 100%; border-radius: 10px; border: 1.5px solid #E3CDA9; background: #FFF9EE;
+  padding: 8px 10px; font-size: 13px; color: #32241C; font-family: inherit; outline: none;
+}
+.field textarea { resize: vertical; line-height: 1.55; }
+.field input:focus, .field textarea:focus { border-color: #C93826; background: #FFFDF9; }
+.seg-row { display: flex; gap: 6px; }
+.seg-btn {
+  flex: 1; height: 32px; background: #FFF8EA; border: 1.5px solid #E5CBA0;
+  color: #683B25; font-size: 12px;
+}
+.seg-btn.is-active { background: #C93624; border-color: #9A2013; color: #FFF8E6; }
+.theme-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.theme-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 10px 0 6px; background: #FFF8EA;
+  border: 1.5px solid #E5CBA0; color: #543120; font-size: 12px;
+}
+.theme-btn.is-active { border-color: #C93624; background: #FFEFD4; color: #961F12; }
+.swatch { width: 18px; height: 18px; border-radius: 9px; border: 1px solid rgba(0,0,0,0.12); }
+.panel-preview {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #EFE6D5; border: 1.5px solid #E1CEB0; border-radius: 16px; padding: 14px;
+  min-height: 0;
+}
+.canvas-stage {
+  flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;
+}
+#cardCanvas {
+  max-width: 100%; max-height: 100%; border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(58, 32, 16, 0.18); background: #FFFDF8;
+}
+.preview-meta { font-size: 11px; font-weight: 700; color: #7C5C47; margin-top: 8px; }
+.footer-note { font-size: 11px; color: #9A7C66; padding-top: 4px; }
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: rgba(50, 32, 22, 0.94); color: #FFF8EB; padding: 8px 16px;
+  border-radius: 18px; font-size: 12px; font-weight: 700;
+}
+.is-hidden { display: none !important; }

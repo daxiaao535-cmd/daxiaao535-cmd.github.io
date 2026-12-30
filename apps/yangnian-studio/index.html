@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027羊年招财头像与拜年海报</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #FCF6EA;
+      color: #3A241B;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    .app {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 0%, #FFFDF8 0%, #FAF0DD 60%, #F3E2C5 100%);
+      padding-top: 0;
+      padding-top: var(--content-top, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+      padding-bottom: 18px;
+      padding-bottom: calc(18px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    }
+    .header {
+      padding: 10px 16px 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #D94630 0%, #A62214 100%);
+      color: #FFF7DF;
+      font-size: 14px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+    }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: #8F1E12;
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: #9E3317;
+      background: #FCE6C4;
+      border: 1px solid #E3AC54;
+      border-radius: 12px;
+      padding: 3px 9px;
+    }
+    .is-hidden { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark">羊</span>
+        <span class="brand-name">2027羊年招财工坊</span>
+      </div>
+      <span class="brand-badge">丁未羊年 · 高清三合一</span>
+    </header>
+
+    <!-- 三合一模式切换：1:1头像 / 3:4拜年海报 / 9:16开运壁纸 -->
+    <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="创作尺寸切换">
+      <button type="button" class="mode-tab is-active touchable" data-mode="avatar" role="tab" aria-selected="true">1:1 招财头像</button>
+      <button type="button" class="mode-tab touchable" data-mode="poster" role="tab" aria-selected="false">3:4 拜年海报</button>
+      <button type="button" class="mode-tab touchable" data-mode="wallpaper" role="tab" aria-selected="false">9:16 开运壁纸</button>
+    </nav>
+
+    <!-- 实时高清预览舞台 -->
+    <section class="preview-zone">
+      <div class="canvas-frame mode-avatar" id="canvasFrame">
+        <canvas id="previewCanvas" width="1080" height="1080" aria-label="2027羊年定制预览画布"></canvas>
+        <div id="staticPlaceholder" class="static-placeholder" role="status">
+          <strong>2027 丁未羊年定制工坊</strong>
+          <p>支持 1:1 姓氏/照片头像、3:4 拜年海报与 9:16 开运壁纸，正在准备画布…</p>
+        </div>
+      </div>
+      <div class="preview-tools">
+        <button id="btnRandom" type="button" class="chip-btn touchable">🎲 随机换一套灵感</button>
+        <label class="chip-btn chip-upload touchable" for="photoInput">
+          <span id="uploadLabel">📷 嵌本人照片</span>
+          <input id="photoInput" type="file" accept="image/*" class="sr-file" />
+        </label>
+        <button id="btnClearPhoto" type="button" class="chip-btn chip-muted is-hidden touchable">✕ 移除照片</button>
+      </div>
+    </section>
+
+    <!-- 定制参数面板 -->
+    <section class="controls-card">
+      <!-- 1. 6款国潮配色皮肤 -->
+      <div class="ctrl-block">
+        <div class="ctrl-label">选择国潮风格（6 套高清精绘）</div>
+        <div class="theme-row" id="themeRow"></div>
+      </div>
+
+      <!-- 2. 主文字 / 姓氏与署名 -->
+      <div class="ctrl-block">
+        <div class="ctrl-label" id="mainInputLabel">姓氏或昵称（1–4 字，大字居中）</div>
+        <div class="input-row">
+          <input id="inputName" type="text" maxlength="8" value="林" placeholder="输入姓氏或昵称，如：林 / 小羊" class="text-input" />
+          <button id="btnQuickName" type="button" class="mini-pill touchable">换吉祥字</button>
+        </div>
+      </div>
+
+      <!-- 3. 祝福语与印章 -->
+      <div class="ctrl-block" id="blessingBlock">
+        <div class="ctrl-label">
+          <span>羊年祝福语</span>
+          <button id="btnNextBlessing" type="button" class="inline-link touchable">换一句高情商祝福 ↻</button>
+        </div>
+        <input id="inputBlessing" type="text" maxlength="26" value="丁未羊年大吉，喜气洋洋财运旺！" placeholder="自定义你的新年祝福语" class="text-input" />
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-label">吉祥金印章（点选即时盖章）</div>
+        <div class="stamp-row" id="stampRow"></div>
+      </div>
+
+      <div class="ctrl-block" id="signBlock">
+        <div class="ctrl-label">落款署名（海报/壁纸显示）</div>
+        <input id="inputSign" type="text" maxlength="16" value="2027 除夕贺岁" placeholder="例如：林氏一家敬贺" class="text-input" />
+      </div>
+    </section>
+
+    <!-- 底部主操作栏 -->
+    <footer class="action-bar">
+      <button id="btnSaveAlbum" type="button" class="main-btn btn-save touchable">保存高清原图到相册</button>
+      <button id="btnShareCard" type="button" class="main-btn btn-share touchable">分享 / 发笔记</button>
+    </footer>
+
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+    <!-- 降级保存预览弹层 -->
+    <div id="modalPreview" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-label="高清原图预览">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>长按保存高清原图</h3>
+          <button id="btnCloseModal" type="button" class="close-btn touchable" aria-label="关闭">✕</button>
+        </div>
+        <img id="modalImg" class="modal-img" alt="2027羊年高清原图" />
+        <p class="modal-tip">已按当前模式生成无水印高清 PNG，可长按或截图保存使用。</p>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./js/presets.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

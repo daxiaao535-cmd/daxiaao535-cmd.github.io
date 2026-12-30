@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵卡排版 · 精美知识笔记卡片工坊</title>
+  <link rel="icon" href="./icons/icon48.png" type="image/png" />
+  <link rel="stylesheet" href="./studio.css" />
+</head>
+<body>
+  <div id="app" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">卡</span>
+        <div>
+          <h1>灵卡排版 SparkCard</h1>
+          <p>纯离线高清 3:4 / 1:1 / 16:9 知识金句卡片生成器</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnOpenTab" class="btn-ghost" type="button">大窗编辑 ↗</button>
+        <button id="btnExport" class="btn-primary" type="button">导出高清 PNG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel-controls">
+        <div class="field">
+          <label>画面比例</label>
+          <div class="seg-row" id="ratioRow">
+            <button type="button" class="seg-btn is-active" data-ratio="3:4">3:4 竖版笔记</button>
+            <button type="button" class="seg-btn" data-ratio="1:1">1:1 方形图卡</button>
+            <button type="button" class="seg-btn" data-ratio="16:9">16:9 封面横图</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>卡片配色主题（5 套亮色高留白风格）</label>
+          <div class="theme-grid" id="themeGrid"></div>
+        </div>
+
+        <div class="field">
+          <label for="inpTag">顶部角标</label>
+          <input id="inpTag" type="text" maxlength="20" value="高效干货 · 值得收藏" />
+        </div>
+
+        <div class="field">
+          <label for="inpTitle">主标题（大字吸睛）</label>
+          <input id="inpTitle" type="text" maxlength="32" value="普通人用 AI 提效的 3 个关键习惯" />
+        </div>
+
+        <div class="field">
+          <label for="inpBody">正文金句（支持换行分段）</label>
+          <textarea id="inpBody" rows="6">1. 先给 AI 明确角色和输出格式，再提需求，返工率直接降一半。
+
+2. 把常用高质量提示词做成模板库，每次只需替换 20% 的变量。
+
+3. 产出初稿后用清单做一次反向挑刺，把「像模板」的废话全删掉。</textarea>
+        </div>
+
+        <div class="field">
+          <label for="inpAuthor">底部署名 / 来源</label>
+          <input id="inpAuthor" type="text" maxlength="28" value="知无不言AI · 每日精选" />
+        </div>
+
+        <div class="footer-note">
+          <span>100% 本地浏览器离线渲染，不上传任何文本与隐私数据。</span>
+        </div>
+      </section>
+
+      <section class="panel-preview">
+        <div class="canvas-stage">
+          <canvas id="cardCanvas" width="1080" height="1440"></canvas>
+        </div>
+        <div class="preview-meta" id="previewMeta">输出规格：1080 × 1440 px（高清无水印 PNG）</div>
+      </section>
+    </main>
+    <div id="toast" class="toast is-hidden"></div>
+  </div>
+  <script src="./studio.js"></script>
+</body>
+</html>
