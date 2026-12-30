@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>满杯特调铺</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #FAF3E6; color: #2F2016; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+  </style>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部栏（首屏即刻可见，无空白等待） -->
+    <header id="topBar" class="top-bar">
+      <div class="top-left">
+        <div class="brand-badge">茶</div>
+        <div class="title-col">
+          <h1 class="app-title" id="levelTitle">满杯特调铺 · 第 1 关</h1>
+          <p class="app-sub" id="levelSub">同色茶饮倒入同一杯，凑满 4 层即出杯</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <button type="button" id="btnSound" class="icon-btn" aria-label="声音开关">🔊</button>
+        <button type="button" id="btnMenuBook" class="pill-btn" aria-label="特调茶单">茶单 <span id="bookCount">0/12</span></button>
+      </div>
+    </header>
+
+    <!-- 模式切换与数据条 -->
+    <section class="status-strip" aria-label="进度与模式">
+      <div class="mode-switch">
+        <button type="button" id="tabMain" class="mode-btn is-active">主线出杯</button>
+        <button type="button" id="tabDaily" class="mode-btn">今日特调</button>
+      </div>
+      <div class="stat-pills">
+        <span class="stat-chip">步数 <strong id="statMoves">0</strong></span>
+        <span class="stat-chip">已完成 <strong id="statDone">0/3</strong></span>
+      </div>
+    </section>
+
+    <!-- 主舞台：高分辩率 Canvas 玻璃杯与倒水动画 -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" class="game-canvas" aria-label="特调倒水操作台"></canvas>
+      <div id="startupBanner" class="startup-banner" role="status">正在摆放特调玻璃杯…</div>
+    </main>
+
+    <!-- 底部操作台 -->
+    <footer class="bottom-dock" id="bottomDock">
+      <button type="button" id="btnUndo" class="dock-btn">
+        <span class="dock-ico">↩</span>
+        <span class="dock-txt">撤回 <em id="undoTag">3</em></span>
+      </button>
+      <button type="button" id="btnExtraCup" class="dock-btn dock-accent">
+        <span class="dock-ico">＋</span>
+        <span class="dock-txt" id="extraCupTxt">加一只空杯</span>
+      </button>
+      <button type="button" id="btnRestart" class="dock-btn">
+        <span class="dock-ico">↻</span>
+        <span class="dock-txt">重来本关</span>
+      </button>
+      <button type="button" id="btnLevels" class="dock-btn">
+        <span class="dock-ico">☰</span>
+        <span class="dock-txt">选关</span>
+      </button>
+    </footer>
+
+    <!-- 过关弹窗 -->
+    <div id="modalWin" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="modal-card">
+        <div class="win-badge" id="winBadge">满杯大吉</div>
+        <h2 id="winTitle" class="modal-title">本单全部出杯！</h2>
+        <p id="winSub" class="modal-sub">丝滑分装完成，已收入今日招牌茶单</p>
+        <div class="win-metrics">
+          <div class="metric-box"><span class="metric-k">用时</span><strong id="winTime">0s</strong></div>
+          <div class="metric-box"><span class="metric-k">步数</span><strong id="winMoves">0</strong></div>
+          <div class="metric-box"><span class="metric-k">解锁茶饮</span><strong id="winUnlocked">0/12</strong></div>
+        </div>
+        <div id="newDrinkBanner" class="new-drink-banner is-hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnNextLevel" class="btn-primary">下一关继续出杯</button>
+          <button type="button" id="btnOpenPoster" class="btn-secondary">生成 3:4 茶单战绩海报</button>
+          <button type="button" id="btnRewardAuthor" class="btn-ghost is-hidden">请掌柜喝杯茶（赞赏支持）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 茶单图鉴弹窗 -->
+    <div id="modalBook" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+      <div class="modal-card modal-tall">
+        <div class="modal-head-row">
+          <h2 id="bookTitle" class="modal-title">招牌特调茶单（12 款）</h2>
+          <button type="button" id="btnCloseBook" class="close-x" aria-label="关闭">✕</button>
+        </div>
+        <p class="modal-sub">在游戏中凑满任意一杯对应饮品，即可自动点亮图鉴</p>
+        <div id="drinkGrid" class="drink-grid"></div>
+        <div class="modal-actions">
+          <button type="button" id="btnBookPoster" class="btn-primary">导出我的茶单海报</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 选关弹窗 -->
+    <div id="modalLevels" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+      <div class="modal-card modal-tall">
+        <div class="modal-head-row">
+          <h2 id="levelsTitle" class="modal-title">选择关卡（共 60 关）</h2>
+          <button type="button" id="btnCloseLevels" class="close-x" aria-label="关闭">✕</button>
+        </div>
+        <p class="modal-sub">第 12 关起新增「盲盒底层」玩法，倒出上层自动揭晓</p>
+        <div id="levelsGrid" class="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- 3:4 海报预览与保存弹窗 -->
+    <div id="modalPoster" class="modal-mask is-hidden" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+      <div class="modal-card modal-poster-card">
+        <div class="modal-head-row">
+          <h2 id="posterTitle" class="modal-title">3:4 招牌茶单战绩图</h2>
+          <button type="button" id="btnClosePoster" class="close-x" aria-label="关闭">✕</button>
+        </div>
+        <div class="poster-stage">
+          <img id="posterImg" class="poster-img" alt="满杯特调铺 3:4 战绩海报" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnSavePoster" class="btn-primary">保存高清原图到相册</button>
+          <button type="button" id="btnSharePoster" class="btn-secondary is-hidden">分享这张茶单战报</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script defer src="./js/drinks.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/levels.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/poster.js"></script>
+  <script defer src="./js/platform.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
